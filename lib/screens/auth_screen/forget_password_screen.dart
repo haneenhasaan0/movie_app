@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../domain/services/auth_api_service.dart';
+import '../../domain/services/firebase_auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
-   const ForgotPasswordScreen({super.key, this.onVerify});
+  const ForgotPasswordScreen({super.key, this.onVerify});
 
   static const routeName = 'Forgotpassword';
   final void Function(String email)? onVerify;
@@ -47,21 +47,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: yellow),
-          onPressed: () =>Navigator.pop(context),
+          onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
         title: Text(
           'Forget Password',
-          style: TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 16.sp,
-            color: yellow,
-          ),
+          style: TextStyle(fontFamily: 'Inter', fontSize: 16.sp, color: yellow),
         ),
       ),
       body: SafeArea(
         child: Padding(
-          padding:  EdgeInsets.symmetric(horizontal: 16.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.h),
           child: Form(
             key: _formKey,
             child: Column(
@@ -71,16 +67,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   height: 430.h,
                   fit: BoxFit.cover,
                 ),
-                 SizedBox(height: 20.h),
+                SizedBox(height: 20.h),
 
                 // Email field
                 TextFormField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontFamily: 'Inter',
-                  ),
+                  style: TextStyle(color: Colors.white, fontFamily: 'Inter'),
                   decoration: _dec('Email'),
                   validator: (v) => (v != null && v.contains('@'))
                       ? null
@@ -96,23 +89,29 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     onPressed: _loading
                         ? null
                         : () async {
-                      FocusScope.of(context).unfocus();
-                      if (!(_formKey.currentState?.validate() ?? false)) return;
+                            FocusScope.of(context).unfocus();
+                            if (!(_formKey.currentState?.validate() ?? false))
+                              return;
 
-                      setState(() => _loading = true);
-                      try {
-                        final auth = AuthApiService();
-                        final msg = await auth.forgotPassword(_emailCtrl.text.trim());
-                        if (!mounted) return;
-                        _toast(context, msg.isNotEmpty ? msg : 'If this email exists, a reset link was sent.');
-                        Navigator.pop(context);
-                      } catch (e) {
-                        if (!mounted) return;
-                        _toast(context, e.toString());
-                      } finally {
-                        if (mounted) setState(() => _loading = false);
-                      }
-                    },
+                            setState(() => _loading = true);
+                            try {
+                              final auth = FirebaseAuthService();
+                              await auth.sendPasswordReset(
+                                _emailCtrl.text.trim(),
+                              );
+                              if (!mounted) return;
+                              _toast(
+                                context,
+                                'If this email exists, a reset link was sent.',
+                              );
+                              Navigator.pop(context);
+                            } catch (e) {
+                              if (!mounted) return;
+                              _toast(context, e.toString());
+                            } finally {
+                              if (mounted) setState(() => _loading = false);
+                            }
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: yellow,
                       foregroundColor: Colors.black,
@@ -126,7 +125,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    child:  Text('Verify Email'),
+                    child: Text('Verify Email'),
                   ),
                 ),
               ],
@@ -136,6 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
     );
   }
+
   void _toast(BuildContext c, String msg) =>
       ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(msg)));
 }

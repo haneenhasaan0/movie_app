@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive/hive.dart';
@@ -20,15 +19,14 @@ import 'bootstrap.dart';
 import 'core/theme/theme.dart';
 import 'data/models/list_entry.dart';
 
-void main () async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
   await bootstrapFirebase();
   await Hive.initFlutter();
   Hive.registerAdapter(ListEntryAdapter());
   await Hive.openBox<ListEntry>('wishlistBox');
   await Hive.openBox<ListEntry>('historyBox');
-runApp(const MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -40,7 +38,6 @@ class MyApp extends StatelessWidget {
       designSize: const Size(430, 932),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        initialRoute: IntroScreen.routeName,
         routes: {
           //intro
           IntroScreen.routeName: (_) => IntroScreen(),
@@ -59,19 +56,21 @@ class MyApp extends StatelessWidget {
           HomeScreen.routeName: (_) => HomeScreen(),
           MovieDetailsScreen.routeName: (ctx) {
             final id = ModalRoute.of(ctx)!.settings.arguments as int;
-            return MovieDetailsScreen(movieId: id);},
+            return MovieDetailsScreen(movieId: id);
+          },
           //tabs
           HomeTab.routeName: (_) => HomeTab(),
-
         },
         theme: AppTheme.dark(),
         home: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (_, s) {
             if (s.connectionState == ConnectionState.waiting) {
-              return const Scaffold(body: Center(child: CircularProgressIndicator()));
+              return const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
             }
-            return s.data == null ? LoginScreen() : const HomeScreen();
+            return s.data == null ? const LoginScreen() : const HomeScreen();
           },
         ),
       ),

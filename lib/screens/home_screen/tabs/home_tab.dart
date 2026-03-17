@@ -29,8 +29,18 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
 
   late Future<List<YtsMovie>> _heroFuture;
   final List<String> _genres = const [
-    'Action','Adventure','Animation','Comedy','Crime','Drama',
-    'Fantasy','Horror','Mystery','Romance','Sci-Fi','Thriller'
+    'Action',
+    'Adventure',
+    'Animation',
+    'Comedy',
+    'Crime',
+    'Drama',
+    'Fantasy',
+    'Horror',
+    'Mystery',
+    'Romance',
+    'Sci-Fi',
+    'Thriller',
   ];
   late final Map<String, Future<List<YtsMovie>>> _genreFutures = {};
 
@@ -53,7 +63,9 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
       _hero = data;
       _loadingHero = false;
 
-      final first = _hero.isNotEmpty ? (_hero.first.background ?? _hero.first.largeCover) : null;
+      final first = _hero.isNotEmpty
+          ? (_hero.first.background ?? _hero.first.largeCover)
+          : null;
       _bgPrev = null;
       _bgCurr = first;
       _bgOpacity = 1;
@@ -105,6 +117,8 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                       _bgPrev!,
                       fit: BoxFit.cover,
                       gaplessPlayback: true,
+                      errorBuilder: (_, __, ___) =>
+                          Container(color: const Color(0xFF121312)),
                     ),
                   ),
 
@@ -118,6 +132,8 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                         _bgCurr!,
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
+                        errorBuilder: (_, __, ___) =>
+                            Container(color: const Color(0xFF121312)),
                       ),
                     ),
                   ),
@@ -139,63 +155,98 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                     Center(child: Image.asset("assets/images/available_ now.png")),
+                        Center(
+                          child: Image.asset(
+                            "assets/images/available_ now.png",
+                          ),
+                        ),
                         SizedBox(height: 8.h),
 
-                        CarouselSlider.builder(
-                          carouselController: _carouselCtrl,
-                          itemCount: _hero.length,
-                          options: CarouselOptions(
-                            height: 360.h,
-                            viewportFraction: 0.60,
-                            enlargeCenterPage: true,
-                            enlargeStrategy: CenterPageEnlargeStrategy.scale,
-                            enableInfiniteScroll: true,
-                            onPageChanged: (i, _) => _onHeroChanged(i),
-                          ),
-                          itemBuilder: (_, i, __) {
-                            final m = _hero[i];
-                            return GestureDetector(
-                              onTap: () => Navigator.pushNamed(
-                                context,
-                                MovieDetailsScreen.routeName,
-                                arguments: m.id,
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(18.r),
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    Image.network(m.largeCover, fit: BoxFit.cover),
-                                    Positioned(
-                                      top: 8, left: 8,
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(.6),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Icon(Icons.star, color: Colors.amber, size: 14),
-                                            const SizedBox(width: 4),
-                                            Text(m.rating.toStringAsFixed(1),
-                                                style: const TextStyle(color: Colors.white, fontSize: 12)),
-                                          ],
+                        Expanded(
+                          child: CarouselSlider.builder(
+                            carouselController: _carouselCtrl,
+                            itemCount: _hero.length,
+                            options: CarouselOptions(
+                              height: 360.h,
+                              viewportFraction: 0.60,
+                              enlargeCenterPage: true,
+                              enlargeStrategy: CenterPageEnlargeStrategy.scale,
+                              enableInfiniteScroll: true,
+                              onPageChanged: (i, _) => _onHeroChanged(i),
+                            ),
+                            itemBuilder: (_, i, __) {
+                              final m = _hero[i];
+                              return GestureDetector(
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  MovieDetailsScreen.routeName,
+                                  arguments: m.id,
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(18.r),
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      Image.network(
+                                        m.largeCover,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          color: Colors.grey[900],
+                                          child: const Icon(
+                                            Icons.movie,
+                                            color: Colors.white24,
+                                            size: 48,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      Positioned(
+                                        top: 8,
+                                        left: 8,
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withOpacity(.6),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.star,
+                                                color: Colors.amber,
+                                                size: 14,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                m.rating.toStringAsFixed(1),
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
 
-                        const Spacer(),
-                        Center(child: Image.asset("assets/images/watch_now.png",height: 100,)),
-
+                        Center(
+                          child: Image.asset(
+                            "assets/images/watch_now.png",
+                            height: 100,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -217,22 +268,25 @@ class _HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
               child: FutureBuilder<List<YtsMovie>>(
                 future: _genreFutures[genre],
 
-
-
-
                 builder: (_, snap) {
                   if (snap.connectionState != ConnectionState.done) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snap.hasError) {
                     return const Center(
-                      child: Text('Failed to load', style: TextStyle(color: Colors.white54)),
+                      child: Text(
+                        'Failed to load',
+                        style: TextStyle(color: Colors.white54),
+                      ),
                     );
                   }
                   final movies = snap.data ?? const <YtsMovie>[];
                   if (movies.isEmpty) {
                     return const Center(
-                      child: Text('No movies found', style: TextStyle(color: Colors.white54)),
+                      child: Text(
+                        'No movies found',
+                        style: TextStyle(color: Colors.white54),
+                      ),
                     );
                   }
                   return ListView.separated(

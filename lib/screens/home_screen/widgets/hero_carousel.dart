@@ -20,21 +20,33 @@ class HeroCarousel extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.network(backgroundImage, fit: BoxFit.cover),
+        Image.network(
+          backgroundImage,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) =>
+              Container(color: const Color(0xFF121312)),
+        ),
         Container(color: Colors.black.withOpacity(.45)),
 
         Padding(
-          padding: EdgeInsets.only(left: 12.w, right: 0, top: 32.h, bottom: 16.h),
+          padding: EdgeInsets.only(
+            left: 12.w,
+            right: 0,
+            top: 32.h,
+            bottom: 16.h,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tagLineTop,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 30.sp,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w700,
-                  )),
+              Text(
+                tagLineTop,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 30.sp,
+                  fontFamily: 'Inter',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               SizedBox(height: 12.h),
 
               SizedBox(
@@ -49,12 +61,26 @@ class HeroCarousel extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Image.network(items[i], fit: BoxFit.cover),
+                          Image.network(
+                            items[i],
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: Colors.grey[900],
+                              child: const Icon(
+                                Icons.movie,
+                                color: Colors.white24,
+                                size: 40,
+                              ),
+                            ),
+                          ),
                           Positioned(
                             top: 8,
                             left: 8,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.black.withOpacity(.6),
                                 borderRadius: BorderRadius.circular(8),
@@ -62,10 +88,19 @@ class HeroCarousel extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.star, color: Colors.amber, size: 14),
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.amber,
+                                    size: 14,
+                                  ),
                                   const SizedBox(width: 4),
-                                  const Text('7.7',
-                                      style: TextStyle(color: Colors.white, fontSize: 12)),
+                                  const Text(
+                                    '7.7',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),

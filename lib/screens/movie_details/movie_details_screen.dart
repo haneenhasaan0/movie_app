@@ -32,13 +32,14 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     _similarF = _api.suggestions(widget.movieId);
   }
 
-  Box<ListEntry> get _wishBox  => Hive.box<ListEntry>('wishlistBox');
-  Box<ListEntry> get _histBox  => Hive.box<ListEntry>('historyBox');
+  Box<ListEntry> get _wishBox => Hive.box<ListEntry>('wishlistBox');
+  Box<ListEntry> get _histBox => Hive.box<ListEntry>('historyBox');
 
   ListEntry _asEntry(YtsMovieDetails d) => ListEntry(
     movieId: d.id,
     imageUrl: d.mediumCover ?? d.cover,
-    rating: d.rating, title: '',
+    rating: d.rating,
+    title: '',
   );
 
   Future<void> _toggleWish(YtsMovieDetails d) async {
@@ -71,8 +72,10 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
             return Scaffold(
               backgroundColor: const Color(0xFF121312),
               body: Center(
-                child: Text('Failed: ${snap.error}',
-                    style: const TextStyle(color: Colors.white54)),
+                child: Text(
+                  'Failed: ${snap.error}',
+                  style: const TextStyle(color: Colors.white54),
+                ),
               ),
             );
           }
@@ -117,7 +120,12 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.network(d.background ?? d.cover, fit: BoxFit.cover),
+                      Image.network(
+                        d.background ?? d.cover,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) =>
+                            Container(color: const Color(0xFF121312)),
+                      ),
                       Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -135,38 +143,53 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                           onTap: () => _onPlayPressed(context, d),
                           borderRadius: BorderRadius.circular(60),
                           child: Container(
-                            width: 88, height: 88,
+                            width: 88,
+                            height: 88,
                             decoration: const BoxDecoration(
-                              shape: BoxShape.circle, color: Colors.white,
+                              shape: BoxShape.circle,
+                              color: Colors.white,
                             ),
                             child: Center(
                               child: Container(
-                                width: 72, height: 72,
+                                width: 72,
+                                height: 72,
                                 decoration: const BoxDecoration(
-                                  shape: BoxShape.circle, color: yellow,
+                                  shape: BoxShape.circle,
+                                  color: yellow,
                                 ),
-                                child: const Icon(Icons.play_arrow_rounded,
-                                    color: Colors.white, size: 42),
+                                child: const Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 42,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
                       Positioned(
-                        left: 16, right: 16, bottom: 16,
+                        left: 16,
+                        right: 16,
+                        bottom: 16,
                         child: Column(
                           children: [
-                            Text(d.title,
+                            Text(
+                              d.title,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Colors.white, fontSize: 24.sp,
+                                color: Colors.white,
+                                fontSize: 24.sp,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             SizedBox(height: 12.h),
-                            Text('${d.year}',
-                                style: const TextStyle(
-                                    color: Colors.white70, fontSize: 20)),
+                            Text(
+                              '${d.year}',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 20,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -182,16 +205,21 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: double.infinity, height: 60.h,
+                        width: double.infinity,
+                        height: 60.h,
                         child: ElevatedButton(
                           onPressed: () => _onPlayPressed(context, d),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: yellow, foregroundColor: Colors.black,
+                            backgroundColor: yellow,
+                            foregroundColor: Colors.black,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('Watch',style: TextStyle(fontSize: 20),),
+                          child: const Text(
+                            'Watch',
+                            style: TextStyle(fontSize: 20),
+                          ),
                         ),
                       ),
                       SizedBox(height: 10.h),
@@ -209,8 +237,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                     side: BorderSide(
                                       color: inWish ? yellow : Colors.white54,
                                     ),
-                                    foregroundColor:
-                                    inWish ? yellow : Colors.white,
+                                    foregroundColor: inWish
+                                        ? yellow
+                                        : Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
@@ -221,7 +250,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                         : Icons.bookmark_add_outlined,
                                   ),
                                   label: Text(
-                                    inWish ? 'In Wish' : 'Add to Wish',style: TextStyle(fontSize: 16),
+                                    inWish ? 'In Wish' : 'Add to Wish',
+                                    style: TextStyle(fontSize: 16),
                                   ),
                                 );
                               },
@@ -237,10 +267,13 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                   onPressed: () => _toggleHistory(d),
                                   style: OutlinedButton.styleFrom(
                                     side: BorderSide(
-                                      color: inHistory ? yellow : Colors.white54,
+                                      color: inHistory
+                                          ? yellow
+                                          : Colors.white54,
                                     ),
-                                    foregroundColor:
-                                    inHistory ? yellow : Colors.white,
+                                    foregroundColor: inHistory
+                                        ? yellow
+                                        : Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
                                     ),
@@ -251,7 +284,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                         : Icons.history,
                                   ),
                                   label: Text(
-                                    inHistory ? 'In History' : 'Add History',style: TextStyle(fontSize: 16),
+                                    inHistory ? 'In History' : 'Add History',
+                                    style: TextStyle(fontSize: 16),
                                   ),
                                 );
                               },
@@ -263,11 +297,26 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       SizedBox(height: 12.h),
                       Row(
                         children: [
-                          Expanded(child: _chipStat(Icons.favorite, d.likeCount.toString())),
+                          Expanded(
+                            child: _chipStat(
+                              Icons.favorite,
+                              d.likeCount.toString(),
+                            ),
+                          ),
                           SizedBox(width: 12.w),
-                          Expanded(child: _chipStat(Icons.download, d.downloadCount.toString())),
+                          Expanded(
+                            child: _chipStat(
+                              Icons.download,
+                              d.downloadCount.toString(),
+                            ),
+                          ),
                           SizedBox(width: 12.w),
-                          Expanded(child: _chipStat(Icons.star, d.rating.toStringAsFixed(1))),
+                          Expanded(
+                            child: _chipStat(
+                              Icons.star,
+                              d.rating.toStringAsFixed(1),
+                            ),
+                          ),
                         ],
                       ),
                       SizedBox(height: 16.h),
@@ -281,10 +330,12 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                           children: [
                             if (d.screenshot1 != null) _sshot(d.screenshot1!),
                             if (d.screenshot2 != null) ...[
-                              SizedBox(height: 8.h), _sshot(d.screenshot2!)
+                              SizedBox(height: 8.h),
+                              _sshot(d.screenshot2!),
                             ],
                             if (d.screenshot3 != null) ...[
-                              SizedBox(height: 8.h), _sshot(d.screenshot3!)
+                              SizedBox(height: 8.h),
+                              _sshot(d.screenshot3!),
                             ],
                           ],
                         ),
@@ -301,19 +352,23 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                             if (!s.hasData) {
                               if (s.hasError) {
                                 return const Center(
-                                  child: Text('Failed',
-                                      style: TextStyle(color: Colors.white54)),
+                                  child: Text(
+                                    'Failed',
+                                    style: TextStyle(color: Colors.white54),
+                                  ),
                                 );
                               }
                               return const Center(
-                                  child: CircularProgressIndicator());
+                                child: CircularProgressIndicator(),
+                              );
                             }
                             final list = s.data!;
                             return ListView.separated(
                               scrollDirection: Axis.horizontal,
                               padding: EdgeInsets.symmetric(horizontal: 4.w),
                               itemCount: list.length,
-                              separatorBuilder: (_, __) => SizedBox(width: 12.w),
+                              separatorBuilder: (_, __) =>
+                                  SizedBox(width: 12.w),
                               itemBuilder: (_, i) {
                                 final m = list[i];
                                 return GestureDetector(
@@ -330,8 +385,19 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                     child: Image.network(
                                       m.mediumCover,
-                                      width: 130.w, height: 200.h,
+                                      width: 130.w,
+                                      height: 200.h,
                                       fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        width: 130.w,
+                                        height: 200.h,
+                                        color: Colors.grey[900],
+                                        child: const Icon(
+                                          Icons.movie,
+                                          color: Colors.white24,
+                                          size: 40,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 );
@@ -345,8 +411,13 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       _sectionTitle('Summary'),
                       SizedBox(height: 8.h),
                       Text(
-                        d.description.isEmpty ? 'No description.' : d.description,
-                        style: const TextStyle(color: Colors.white70, height: 1.35),
+                        d.description.isEmpty
+                            ? 'No description.'
+                            : d.description,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          height: 1.35,
+                        ),
                       ),
                       SizedBox(height: 16.h),
 
@@ -367,19 +438,41 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      c.urlSmallImage ?? 'https://i.imgur.com/0KFBHTB.png',
-                                      width: 48, height: 48, fit: BoxFit.cover,
+                                      c.urlSmallImage ??
+                                          'https://i.imgur.com/0KFBHTB.png',
+                                      width: 48,
+                                      height: 48,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        width: 48,
+                                        height: 48,
+                                        color: Colors.grey[900],
+                                        child: const Icon(
+                                          Icons.person,
+                                          color: Colors.white24,
+                                          size: 24,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 12.w),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text('Name : ${c.name}',
-                                            style: const TextStyle(color: Colors.white)),
-                                        Text('Character : ${c.character}',
-                                            style: const TextStyle(color: Colors.white70)),
+                                        Text(
+                                          'Name : ${c.name}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Character : ${c.character}',
+                                          style: const TextStyle(
+                                            color: Colors.white70,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -395,7 +488,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                         _sectionTitle('Genres'),
                         SizedBox(height: 8.h),
                         Wrap(
-                          spacing: 8, runSpacing: -4,
+                          spacing: 8,
+                          runSpacing: -4,
                           children: d.genres.map((g) {
                             return Chip(
                               label: Text(g),
@@ -417,13 +511,27 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       },
     );
   }
-  Widget _sectionTitle(String s) =>
-      Text(s, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700));
 
-  Widget _sshot(String url) =>
-      ClipRRect(borderRadius: BorderRadius.circular(12),
-        child: Image.network(url, fit: BoxFit.cover),
-      );
+  Widget _sectionTitle(String s) => Text(
+    s,
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    ),
+  );
+
+  Widget _sshot(String url) => ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        color: Colors.grey[900],
+        child: const Icon(Icons.broken_image, color: Colors.white24),
+      ),
+    ),
+  );
 
   Widget _chipStat(IconData icon, String text) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -431,11 +539,14 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
       color: const Color(0xFF1E1E1E),
       borderRadius: BorderRadius.circular(24),
     ),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: Colors.amber, size: 18),
-      const SizedBox(width: 6),
-      Text(text, style: const TextStyle(color: Colors.white)),
-    ]),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: Colors.amber, size: 18),
+        const SizedBox(width: 6),
+        Text(text, style: const TextStyle(color: Colors.white)),
+      ],
+    ),
   );
 
   Future<void> _onPlayPressed(BuildContext context, YtsMovieDetails d) async {
@@ -468,13 +579,18 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
               final label = '${t.quality} • ${t.type.toUpperCase()}';
               return ListTile(
                 title: Text(label, style: const TextStyle(color: Colors.white)),
-                subtitle: const Text('Open in torrent app',
-                    style: TextStyle(color: Colors.white70)),
+                subtitle: const Text(
+                  'Open in torrent app',
+                  style: TextStyle(color: Colors.white70),
+                ),
                 trailing: const Icon(Icons.open_in_new, color: Colors.white70),
                 onTap: () async {
                   final magnet = Uri.parse(t.magnet);
                   if (await canLaunchUrl(magnet)) {
-                    await launchUrl(magnet, mode: LaunchMode.externalApplication);
+                    await launchUrl(
+                      magnet,
+                      mode: LaunchMode.externalApplication,
+                    );
                   }
                 },
               );

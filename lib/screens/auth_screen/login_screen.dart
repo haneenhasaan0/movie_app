@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../data/models/auth_model/sign_in_model.dart';
-import '../../domain/services/auth_api_service.dart';
+import '../../domain/services/firebase_auth_service.dart';
 import '../home_screen/home_screen.dart';
 import 'forget_password_screen.dart';
 import 'register_screen.dart';
@@ -105,17 +105,18 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) setState(() => _googleLoading = false);
     }
   }
+
   Future<void> _loginWithEmail() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _loading = true);
     try {
-      final auth = AuthApiService();
+      final auth = FirebaseAuthService();
       final model = SignInModel(
         email: _emailCtrl.text.trim(),
         password: _passCtrl.text,
       );
-      await auth.login(model);
+      await auth.signIn(model);
       if (!mounted) return;
       _toast('Welcome back!');
       Navigator.pushReplacementNamed(context, HomeScreen.routeName);
